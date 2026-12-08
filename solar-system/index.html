@@ -277,6 +277,9 @@ input.yr{width:min(300px,44vw);accent-color:var(--sun);height:34px;margin:0}
 .qmenu{width:100%;max-width:860px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
 .qmenu h2{font-size:clamp(28px,5vw,40px)}
 .qmenu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+.qpick.wide{grid-column:1/-1;flex-direction:row;justify-content:center;text-align:left;gap:14px;padding:10px 16px}
+.qpick.wide .qicon{width:64px;height:64px;flex:none}
+@media (min-width:1000px){.qmenu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .qpick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px;border-radius:24px;border:3px solid var(--line);background:var(--panel);text-align:center}
 .qpick:hover,.qpick:focus-visible{border-color:var(--sun)}
 .qpick b{font-family:var(--display);font-size:22px;color:var(--sun)}
@@ -653,9 +656,10 @@ input.yr{width:min(300px,44vw);accent-color:var(--sun);height:34px;margin:0}
             <button class="qpick" type="button" data-q="planets"><span class="qicon" id="qiPlanets"></span><b>Planet Quiz</b><span class="what">10 questions about the Sun, planets and Moon <span class="best" data-best="planets" hidden></span></span></button>
             <button class="qpick" type="button" data-q="adventure"><span class="qicon" id="qiAdv"></span><b>Space Adventure Quiz</b><span class="what">Spacecraft, Earth and everything we explored <span class="best" data-best="adventure" hidden></span></span></button>
             <button class="qpick" type="button" data-q="earth"><span class="qicon" id="qiEarth"></span><b>Earth's Story Quiz</b><span class="what">Baby Earth, dinosaurs, the asteroid and the Ice Age <span class="best" data-best="earth" hidden></span></span></button>
+            <button class="qpick" type="button" data-q="india"><span class="qicon" id="qiIndia"></span><b>India's Story Quiz</b><span class="what">Gondwana, the lava, the crash into Asia and the Himalayas <span class="best" data-best="india" hidden></span></span></button>
             <button class="qpick" type="button" data-q="facts"><span class="qicon" id="qiFacts"></span><b>Amazing Facts Quiz</b><span class="what">Moons, records, Did you know? facts and beyond Pluto <span class="best" data-best="facts" hidden></span></span></button>
             <button class="qpick" type="button" data-q="beyond"><span class="qicon" id="qiBeyond"></span><b>Beyond Pluto Quiz</b><span class="what">Icy worlds, light-years, nearby stars and galaxies <span class="best" data-best="beyond" hidden></span></span></button>
-            <button class="qpick" type="button" data-q="whatif"><span class="qicon" id="qiWhat"></span><b>What If…?</b><span class="what">Big imagination questions, then watch what happens <span class="best" data-best="whatif" hidden></span></span></button>
+            <button class="qpick wide" type="button" data-q="whatif"><span class="qicon" id="qiWhat"></span><b>What If…?</b><span class="what">Big imagination questions, then watch what happens <span class="best" data-best="whatif" hidden></span></span></button>
           </div>
         </div>
         <div class="qtop" id="qtop" hidden><button class="btn small" id="qBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Quizzes</button></div>
@@ -1200,7 +1204,7 @@ const Sfx = {
 /* ================================================================ Nova's voice
    Recorded neural voice clips in audio/<id>.mp3. If a clip cannot play, the browser's best-sounding voice reads the line instead.
    A claude.ai page can hold only 511 files, so the copy published there gets the newer clips (Did you know? facts, the big moons,
-   the records, the Amazing Facts Quiz, Beyond Pluto and its quiz) in small bundles of a few clips, made by tools/pack_audio.py. Publishing switches
+   the records, the Amazing Facts Quiz, Beyond Pluto and the newer quizzes) in small bundles of a few clips, made by tools/pack_audio.py. Publishing switches
    AUDIO_PACKS on; the folder version plays the separate mp3 files. */
 const AUDIO_PACKS = false;
 const Voice = {
@@ -1244,7 +1248,7 @@ const Voice = {
     let m = /^(?:dyk_([a-z]+)_\d+|m_([a-z]+))$/.exec(id);
     if (m) return 'p_' + (m[1] || m[2]);
     m = /^nb_([a-z]+)/.exec(id); if (m) return 'p_nb_' + m[1];
-    m = /^(rec|fq|bq)_/.exec(id); return m ? 'p_' + m[1] : null;
+    m = /^(rec|fq|bq|iq)_/.exec(id); return m ? 'p_' + m[1] : null;
   },
   packs: {},
   pack(name) {
@@ -1932,6 +1936,39 @@ views.quiz = (() => {
     }
     return c.toDataURL();
   }
+  // India's Story Quiz: from the India's story section (indiastory.js). d: a dinosaur picture from history.js
+  const INDIA_QS = [
+    { id: 'iq_gondwana', o: [X('Gondwana'), X('Atlantis'), X('Andromeda')] },
+    { id: 'iq_neighbours', o: [X('Africa, Antarctica and Australia'), X('America and Europe'), X('China and Japan')] },
+    { id: 'iq_madagascar', o: [X('Madagascar'), X('Sri Lanka'), X('Japan')] },
+    { id: 'iq_island', o: [X('A giant island'), X('A tall mountain'), X('A frozen desert')] },
+    { id: 'iq_speed', o: [X('Your hair'), X('A tall tree'), X('A baby elephant')] },
+    { id: 'iq_lava', o: [X('Lava'), X('Water'), X('Snow')] },
+    { id: 'iq_raja', o: [D('raja'), D('trex'), D('stego')] },
+    { id: 'iq_deccan', o: [X('The Deccan Plateau'), X('The Thar Desert'), X('The Sundarbans')] },
+    { id: 'iq_steps', o: [X('Each step is one old lava flow'), X('People built them'), X('Giants stacked rocks')] },
+    { id: 'iq_crash', o: [X('Asia'), X('Africa'), X('The Moon')] },
+    { id: 'iq_tethys', o: [X('The Tethys Sea'), X('The Red Sea'), X('The Dead Sea')] },
+    { id: 'iq_shells', o: [X('Sea shells'), X('Coconuts'), X('Dinosaur eggs')] },
+    { id: 'iq_everest', o: [N('8,849 m'), N('100 m'), N('1 km')] },
+    { id: 'iq_ganga', o: [X('The Ganga'), X('The Nile'), X('The Amazon')] },
+    { id: 'iq_plains', o: [X('Rivers carrying mud down from the mountains'), X('Big machines'), X('Wind from the sea')] },
+    { id: 'iq_monsoon', o: [X('The monsoon clouds'), X('Snowballs'), X('Shooting stars')] },
+    { id: 'iq_moving', o: [X('Yes, about 5 cm north every year'), X('No, it stopped long ago'), X('Yes, about 5 km every day')] },
+    { id: 'iq_sides', o: [N('3'), N('1'), N('4')] },
+    { id: 'iq_tiger', o: [X('The Royal Bengal tiger'), X('The camel'), X('The penguin')] },
+    ...ADV_QS.filter(q => q.id === 'aq_himalaya')
+  ];
+  // the India's Story Quiz button shows the real satellite picture of India (tex/india.js), fetched the first time the quiz menu opens
+  let indiaIcon = false;
+  function showIndiaIcon() {
+    if (indiaIcon) return; indiaIcon = true;
+    E3.loadScript('tex/india.js').then(() => {
+      const img = new Image();
+      img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); roundRect(g, 6, 6, 116, 116, 24); g.clip(); g.drawImage(img, 40, 40, 900, 900, 6, 6, 116, 116); $('#qiIndia').innerHTML = `<img src="${c.toDataURL()}" alt="">`; };
+      img.src = TEXDATA.india;
+    }).catch(() => { indiaIcon = false; });
+  }
   // Beyond Pluto Quiz: everything from the zoom-out journey in Explore (beyond.js). Five questions are shared with the Amazing Facts Quiz.
   const BEYOND_QS = [
     { id: 'bq_kuiper', o: [X('The Kuiper belt'), X('The asteroid belt'), X('The Milky Way')] },
@@ -1956,7 +1993,8 @@ views.quiz = (() => {
     adventure: { intro: 'aq_intro', end: 'aq_end', make: () => shuffle(ADV_QS.slice()).slice(0, 10), title: () => 'Space Adventure Champion!' },
     earth: { intro: 'eq_intro', end: 'eq_end', make: () => { window.histIcons?.(); return shuffle(EARTH_QS.slice()).slice(0, 10); }, title: () => `Time Traveller ${prefs.name}!` },
     facts: { intro: 'fq_intro', end: 'fq_end', make: () => shuffle(FACT_QS.slice()).slice(0, 10), title: () => `Fact Finder ${prefs.name}!` },
-    beyond: { intro: 'bq_intro', end: 'bq_end', make: () => shuffle(BEYOND_QS.slice()).slice(0, 10), title: () => `Star Traveller ${prefs.name}!` }
+    beyond: { intro: 'bq_intro', end: 'bq_end', make: () => shuffle(BEYOND_QS.slice()).slice(0, 10), title: () => `Star Traveller ${prefs.name}!` },
+    india: { intro: 'iq_intro', end: 'iq_end', make: () => { window.histIcons?.(); return shuffle(INDIA_QS.slice()).slice(0, 10); }, title: () => `India Explorer ${prefs.name}!` }
   };
   // marking: a question counts when it is right on the first try, and 80% is a pass
   const PASS = .8;
@@ -2084,6 +2122,7 @@ views.quiz = (() => {
   return {
     frame, layout() {},
     enter(quiet) {
+      showIndiaIcon();
       if (quiet) return;
       if (!mode) showMenu(true);
       else if (!$('#qcard').hidden) Voice.say(QS[qi].id);
