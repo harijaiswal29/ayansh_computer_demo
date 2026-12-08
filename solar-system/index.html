@@ -654,6 +654,7 @@ input.yr{width:min(300px,44vw);accent-color:var(--sun);height:34px;margin:0}
             <button class="qpick" type="button" data-q="adventure"><span class="qicon" id="qiAdv"></span><b>Space Adventure Quiz</b><span class="what">Spacecraft, Earth and everything we explored <span class="best" data-best="adventure" hidden></span></span></button>
             <button class="qpick" type="button" data-q="earth"><span class="qicon" id="qiEarth"></span><b>Earth's Story Quiz</b><span class="what">Baby Earth, dinosaurs, the asteroid and the Ice Age <span class="best" data-best="earth" hidden></span></span></button>
             <button class="qpick" type="button" data-q="facts"><span class="qicon" id="qiFacts"></span><b>Amazing Facts Quiz</b><span class="what">Moons, records, Did you know? facts and beyond Pluto <span class="best" data-best="facts" hidden></span></span></button>
+            <button class="qpick" type="button" data-q="beyond"><span class="qicon" id="qiBeyond"></span><b>Beyond Pluto Quiz</b><span class="what">Icy worlds, light-years, nearby stars and galaxies <span class="best" data-best="beyond" hidden></span></span></button>
             <button class="qpick" type="button" data-q="whatif"><span class="qicon" id="qiWhat"></span><b>What If…?</b><span class="what">Big imagination questions, then watch what happens <span class="best" data-best="whatif" hidden></span></span></button>
           </div>
         </div>
@@ -1199,7 +1200,7 @@ const Sfx = {
 /* ================================================================ Nova's voice
    Recorded neural voice clips in audio/<id>.mp3. If a clip cannot play, the browser's best-sounding voice reads the line instead.
    A claude.ai page can hold only 511 files, so the copy published there gets the newer clips (Did you know? facts, the big moons,
-   the records, the Amazing Facts Quiz and Beyond Pluto) in small bundles of a few clips, made by tools/pack_audio.py. Publishing switches
+   the records, the Amazing Facts Quiz, Beyond Pluto and its quiz) in small bundles of a few clips, made by tools/pack_audio.py. Publishing switches
    AUDIO_PACKS on; the folder version plays the separate mp3 files. */
 const AUDIO_PACKS = false;
 const Voice = {
@@ -1243,7 +1244,7 @@ const Voice = {
     let m = /^(?:dyk_([a-z]+)_\d+|m_([a-z]+))$/.exec(id);
     if (m) return 'p_' + (m[1] || m[2]);
     m = /^nb_([a-z]+)/.exec(id); if (m) return 'p_nb_' + m[1];
-    m = /^(rec|fq)_/.exec(id); return m ? 'p_' + m[1] : null;
+    m = /^(rec|fq|bq)_/.exec(id); return m ? 'p_' + m[1] : null;
   },
   packs: {},
   pack(name) {
@@ -1919,11 +1920,43 @@ views.quiz = (() => {
     { id: 'fq_voyager', o: [C('voyager'), C('juno'), C('mangalyaan')] },
     { id: 'fq_haumea', o: [X('Haumea'), X('Pluto'), X('Ceres')] }
   ];
+  // a little spiral galaxy for the Beyond Pluto Quiz button
+  function galaxyIcon() {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = rng(9);
+    g.translate(64, 64); g.rotate(-.45); g.scale(1, .62);
+    const core = g.createRadialGradient(0, 0, 0, 0, 0, 30); core.addColorStop(0, 'rgba(255,240,200,1)'); core.addColorStop(.4, 'rgba(255,205,140,.7)'); core.addColorStop(1, 'rgba(255,180,110,0)');
+    g.fillStyle = core; g.beginPath(); g.arc(0, 0, 30, 0, TAU); g.fill();
+    for (let i = 0; i < 1100; i++) {
+      const d = 8 + Math.pow(r(), .8) * 54, th = (i % 2) * PI + Math.log(d / 8) / Math.tan(.36) + (r() - .5) * .55;
+      g.fillStyle = r() < .07 ? 'rgba(255,140,190,.95)' : `rgba(${190 + r() * 60 | 0},${210 + r() * 40 | 0},255,${.35 + r() * .55})`; g.fillRect(Math.cos(th) * d, Math.sin(th) * d, 1.8, 1.8);
+    }
+    return c.toDataURL();
+  }
+  // Beyond Pluto Quiz: everything from the zoom-out journey in Explore (beyond.js). Five questions are shared with the Amazing Facts Quiz.
+  const BEYOND_QS = [
+    { id: 'bq_kuiper', o: [X('The Kuiper belt'), X('The asteroid belt'), X('The Milky Way')] },
+    { id: 'bq_eris', o: [X('Eris'), X('Ceres'), X('Makemake')] },
+    { id: 'bq_bubble', o: [X('The wind from the Sun'), X('Air from the Earth'), X('Smoke from volcanoes')] },
+    { id: 'bq_voyagerday', o: [N('About 1 day'), N('1 second'), N('1 hour')] },
+    { id: 'bq_oort', o: [X('Icy comets'), X('Rain clouds'), X('Hot stars')] },
+    { id: 'bq_lightround', o: [N('7'), N('1'), N('100')] },
+    { id: 'bq_football', o: [X('In London'), X('In the next room'), X('On the Moon')] },
+    { id: 'bq_mustard', o: [X('A mustard seed'), X('A watermelon'), X('A football')] },
+    { id: 'bq_proxima', o: [N('About 4 years'), N('8 minutes'), N('1 day')] },
+    { id: 'bq_red', o: [X('Red'), X('Blue'), X('Green')] },
+    { id: 'bq_sirius', o: [X('Sirius'), X('Proxima Centauri'), X("Barnard's Star")] },
+    { id: 'bq_akash', o: [X('Akash Ganga'), X('Shukra'), X('Mangal')] },
+    { id: 'bq_turn', o: [N('230 million years'), N('1 year'), N('1 day')] },
+    { id: 'bq_andromeda', o: [X('Andromeda'), X('Sirius'), X('The Oort cloud')] },
+    { id: 'bq_dinos', o: [X('The very first dinosaurs'), X('The first people'), X('The first cars')] },
+    ...FACT_QS.filter(q => ['fq_lightyear', 'fq_nearest', 'fq_galaxy', 'fq_voyager', 'fq_haumea'].includes(q.id))
+  ];
   const QUIZ = {
     planets: { intro: 'quiz_intro', end: 'quiz_end', make: () => PLANET_QS, title: () => `Space Expert ${prefs.name}!` },
     adventure: { intro: 'aq_intro', end: 'aq_end', make: () => shuffle(ADV_QS.slice()).slice(0, 10), title: () => 'Space Adventure Champion!' },
     earth: { intro: 'eq_intro', end: 'eq_end', make: () => { window.histIcons?.(); return shuffle(EARTH_QS.slice()).slice(0, 10); }, title: () => `Time Traveller ${prefs.name}!` },
-    facts: { intro: 'fq_intro', end: 'fq_end', make: () => shuffle(FACT_QS.slice()).slice(0, 10), title: () => `Fact Finder ${prefs.name}!` }
+    facts: { intro: 'fq_intro', end: 'fq_end', make: () => shuffle(FACT_QS.slice()).slice(0, 10), title: () => `Fact Finder ${prefs.name}!` },
+    beyond: { intro: 'bq_intro', end: 'bq_end', make: () => shuffle(BEYOND_QS.slice()).slice(0, 10), title: () => `Star Traveller ${prefs.name}!` }
   };
   // marking: a question counts when it is right on the first try, and 80% is a pass
   const PASS = .8;
@@ -2045,6 +2078,7 @@ views.quiz = (() => {
     $('#qiAdv').innerHTML = `<img src="${(window.CRAFT_ICON || {}).chandrayaan || THUMB.moon}" alt="">`;
     $('#qiWhat').innerHTML = `<img src="${THUMB.earth}" alt="">`;
     window.moonMapsReady?.then(() => { $('#qiFacts').innerHTML = `<img src="${THUMB.io || THUMB.jupiter}" alt="">`; });
+    $('#qiBeyond').innerHTML = `<img src="${galaxyIcon()}" alt="">`;
     drawBest(); window.histIcons?.(); $('#qiEarth').innerHTML = `<img src="${(window.HIST_ICON || {}).trex || THUMB.earth}" alt="">`;
   }, 0));
   return {
